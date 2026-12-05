@@ -210,7 +210,69 @@
       <div class="loader-pct" id="loaderPct">0 %</div>
     </div>
   </div>
+
+  <!-- Pop-up d'accueil avec décompte de 5 secondes -->
+  <div id="welcomeModal">
+    <div class="modal-card">
+      <h2>📩 Partage tes anciens partiels !</h2>
+      <p>Envoie-les à l'adresse ci-dessous pour aider les autres étudiants à s'entraîner. Chaque contribution compte 🙌</p>
+      <div class="copy-box">
+        <span id="popupMailText">stockpartage5108@gmail.com</span>
+        <button class="btn" id="btnCopyPopupMail" onclick="copyContactEmail()">Copier</button>
+      </div>
+      <button id="btnPassPopup" class="btn-pass-locked" disabled onclick="closeWelcomePopup()">Passer (5s)</button>
+    </div>
+  </div>
+
   <script>
+    window.__popupStarted = false;
+    window.openWelcomePopup = function() {
+      if (window.__popupStarted) return;
+      window.__popupStarted = true;
+      const modal = document.getElementById('welcomeModal');
+      const btn = document.getElementById('btnPassPopup');
+      if (!modal || !btn) return;
+      modal.style.display = 'flex';
+      let sec = 5;
+      btn.disabled = true;
+      btn.className = 'btn-pass-locked';
+      btn.textContent = 'Passer (' + sec + 's)';
+      const timer = setInterval(function() {
+        sec--;
+        if (sec > 0) {
+          btn.textContent = 'Passer (' + sec + 's)';
+        } else {
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.className = 'btn-pass-ready';
+          btn.textContent = 'Passer';
+        }
+      }, 1000);
+    };
+
+    window.closeWelcomePopup = function() {
+      const modal = document.getElementById('welcomeModal');
+      if (modal) modal.style.display = 'none';
+      if (typeof window.initViewerApp === 'function') {
+        window.initViewerApp();
+      }
+    };
+
+    window.copyContactEmail = function() {
+      const txt = 'stockpartage5108@gmail.com';
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      const btn = document.getElementById('btnCopyPopupMail');
+      if (btn) {
+        btn.textContent = 'Copié !';
+        setTimeout(function() { btn.textContent = 'Copier'; }, 2000);
+      }
+    };
+
     (function() {
       const startTime = performance.now();
       const duration = 8000;
@@ -226,25 +288,12 @@
         } else {
           const scr = document.getElementById('loaderScreen');
           if (scr) scr.style.display = 'none';
-          if (typeof openWelcomePopup === 'function') openWelcomePopup();
+          window.openWelcomePopup();
         }
       }
       requestAnimationFrame(step);
     })();
   </script>
-
-  <!-- Pop-up d'accueil avec décompte de 5 secondes -->
-  <div id="welcomeModal">
-    <div class="modal-card">
-      <h2>📩 Partage tes anciens partiels !</h2>
-      <p>Envoie-les à l'adresse ci-dessous pour aider les autres étudiants à s'entraîner. Chaque contribution compte 🙌</p>
-      <div class="copy-box">
-        <span id="popupMailText">stockpartage5108@gmail.com</span>
-        <button class="btn" id="btnCopyPopupMail" onclick="copyContactEmail()">Copier</button>
-      </div>
-      <button id="btnPassPopup" class="btn-pass-locked" disabled onclick="closeWelcomePopup()">Passer (5s)</button>
-    </div>
-  </div>
 
   <!-- Bouclier anti-capture -->
   <div id="screenShield">
@@ -285,8 +334,8 @@
       </div>
 
       <div class="viewport" id="canvasViewport">
-        <!-- Vue 1 : 3 grands carrés d'années -->
-        <div id="homeCardsView"></div>
+        <!-- Vue 1 : 3 grands carrés d'années / semestres -->
+        <div id="homeCardsView" style="display:block;"></div>
 
         <!-- Vue 2 : Contenu d'une année sélectionnée -->
         <div id="folderBrowserView" style="display:none;"></div>
@@ -301,182 +350,265 @@
   </div>
 
   <script>
-    window.VAULT_CONFIG = {"title":"Archives Évaluations — Promo","watermarkText":"ARCHIVE PROMO • NE PAS DIFFUSER","expirationDate":"","contactEmail":"stockpartage5108@gmail.com","externalPages":true,"tree":[{"name":"1ère année","sessions":[]},{"name":"2ème année","sessions":[]},{"name":"3ème année","sessions":[]},{"name":"IFSI S1 - S2","sessions":[{"name":"Épreuves","subjects":[{"name":"2.1 bio fondaml","pages":[{"id":"file_0","label":"Page 1","fileName":"Page_1.jpg"}]}]}]},{"name":"IFSI S3 - S4","sessions":[{"name":"Épreuves","subjects":[{"name":"UE - 2.7 - S4 2023 - 2024","pages":[{"id":"file_1","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_2","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_3","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_4","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_5","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_6","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_7","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_8","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_9","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_10","label":"Page 10","fileName":"Page_10.jpg"}]}]}]},{"name":"IFSI S5 - S6","sessions":[{"name":"Épreuves","subjects":[{"name":"UE - 2.6 - S5 2019 - 2020","pages":[{"id":"file_32","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_37","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_38","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_39","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_40","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_41","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_42","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_43","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_44","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_33","label":"Page 10","fileName":"Page_10.jpg"},{"id":"file_34","label":"Page 11","fileName":"Page_11.jpg"},{"id":"file_35","label":"Page 12","fileName":"Page_12.jpg"},{"id":"file_36","label":"Page 13","fileName":"Page_13.jpg"}]},{"name":"UE - 2.6 - S5 2020 - 2021","pages":[{"id":"file_45","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_48","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_49","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_50","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_51","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_52","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_53","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_54","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_55","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_46","label":"Page 10","fileName":"Page_10.jpg"},{"id":"file_47","label":"Page 11","fileName":"Page_11.jpg"}]},{"name":"UE - 2.6 - S5 2022 - 2023","pages":[{"id":"file_56","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_58","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_59","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_60","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_61","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_62","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_63","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_64","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_65","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_57","label":"Page 10","fileName":"Page_10.jpg"}]},{"name":"UE - 2.9 - S5 2019 - 2020","pages":[{"id":"file_66","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_68","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_69","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_70","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_71","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_72","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_73","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_74","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_75","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_67","label":"Page 10","fileName":"Page_10.jpg"}]},{"name":"UE - 2.9 - S5 2022 - 2023","pages":[{"id":"file_76","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_78","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_79","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_80","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_81","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_82","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_83","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_84","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_85","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_77","label":"Page 10","fileName":"Page_10.jpg"}]},{"name":"UE - 2.11 - S5 2019 - 2020","pages":[{"id":"file_11","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_13","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_14","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_15","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_16","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_17","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_18","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_19","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_20","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_12","label":"Page 10","fileName":"Page_10.jpg"}]},{"name":"UE - 2.11 - S5 2022 - 2023","pages":[{"id":"file_21","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_24","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_25","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_26","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_27","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_28","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_29","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_30","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_31","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_22","label":"Page 10","fileName":"Page_10.jpg"},{"id":"file_23","label":"Page 11","fileName":"Page_11.jpg"}]}]}]}]};
+    window.VAULT_CONFIG = {"title":"Archives Évaluations — Promo","watermarkText":"ARCHIVE PROMO • NE PAS DIFFUSER","expirationDate":"","contactEmail":"stockpartage5108@gmail.com","externalPages":true,"tree":[{"name":"IFSI S1 - S2","sessions":[{"name":"S1 - 2015 - 2016","subjects":[{"name":"2.1 bio fondaml","pages":[{"id":"file_0","label":"Page 1","fileName":"Page_1.jpg"}]}]}]},{"name":"IFSI S3 - S4","sessions":[{"name":"Toutes sessions","subjects":[{"name":"UE - 2.7 - S4 2023 - 2024","pages":[{"id":"file_1","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_2","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_3","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_4","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_5","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_6","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_7","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_8","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_9","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_10","label":"Page 10","fileName":"Page_10.jpg"}]}]}]},{"name":"IFSI S5 - S6","sessions":[{"name":"Toutes sessions","subjects":[{"name":"UE - 2.6 - S5 2019 - 2020","pages":[{"id":"file_32","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_37","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_38","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_39","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_40","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_41","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_42","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_43","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_44","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_33","label":"Page 10","fileName":"Page_10.jpg"},{"id":"file_34","label":"Page 11","fileName":"Page_11.jpg"},{"id":"file_35","label":"Page 12","fileName":"Page_12.jpg"},{"id":"file_36","label":"Page 13","fileName":"Page_13.jpg"}]},{"name":"UE - 2.6 - S5 2020 - 2021","pages":[{"id":"file_45","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_48","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_49","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_50","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_51","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_52","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_53","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_54","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_55","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_46","label":"Page 10","fileName":"Page_10.jpg"},{"id":"file_47","label":"Page 11","fileName":"Page_11.jpg"}]},{"name":"UE - 2.6 - S5 2022 - 2023","pages":[{"id":"file_56","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_58","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_59","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_60","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_61","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_62","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_63","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_64","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_65","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_57","label":"Page 10","fileName":"Page_10.jpg"}]},{"name":"UE - 2.9 - S5 2019 - 2020","pages":[{"id":"file_66","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_68","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_69","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_70","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_71","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_72","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_73","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_74","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_75","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_67","label":"Page 10","fileName":"Page_10.jpg"}]},{"name":"UE - 2.9 - S5 2022 - 2023","pages":[{"id":"file_76","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_78","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_79","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_80","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_81","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_82","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_83","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_84","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_85","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_77","label":"Page 10","fileName":"Page_10.jpg"}]},{"name":"UE - 2.11 - S5 2019 - 2020","pages":[{"id":"file_11","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_13","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_14","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_15","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_16","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_17","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_18","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_19","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_20","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_12","label":"Page 10","fileName":"Page_10.jpg"}]},{"name":"UE - 2.11 - S5 2022 - 2023","pages":[{"id":"file_21","label":"Page 1","fileName":"Page_1.jpg"},{"id":"file_24","label":"Page 2","fileName":"Page_2.jpg"},{"id":"file_25","label":"Page 3","fileName":"Page_3.jpg"},{"id":"file_26","label":"Page 4","fileName":"Page_4.jpg"},{"id":"file_27","label":"Page 5","fileName":"Page_5.jpg"},{"id":"file_28","label":"Page 6","fileName":"Page_6.jpg"},{"id":"file_29","label":"Page 7","fileName":"Page_7.jpg"},{"id":"file_30","label":"Page 8","fileName":"Page_8.jpg"},{"id":"file_31","label":"Page 9","fileName":"Page_9.jpg"},{"id":"file_22","label":"Page 10","fileName":"Page_10.jpg"},{"id":"file_23","label":"Page 11","fileName":"Page_11.jpg"}]}]}]}]};
     window.EMBEDDED_PAGES = {};
-  </script>
-  <script src="./manifest.js"></script>
-  <script>
-    let currentYearObj = null;
-    let currentSubject = null;
-    let currentPageIndex = 0;
-    let currentZoom = 1;
-    let naturalW = 0;
-    let naturalH = 0;
-    const expandedYears = new Set();
 
-    function openWelcomePopup() {
-      const modal = document.getElementById('welcomeModal');
-      const btn = document.getElementById('btnPassPopup');
-      if (!modal || !btn) return;
-      modal.style.display = 'flex';
-      let sec = 5;
-      btn.disabled = true;
-      btn.className = 'btn-pass-locked';
-      btn.textContent = 'Passer (' + sec + 's)';
-      const timer = setInterval(() => {
-        sec--;
-        if (sec > 0) {
-          btn.textContent = 'Passer (' + sec + 's)';
-        } else {
-          clearInterval(timer);
-          btn.disabled = false;
-          btn.className = 'btn-pass-ready';
-          btn.textContent = 'Passer';
-        }
-      }, 1000);
-    }
+    var currentYearObj = null;
+    var currentSessionObj = null;
+    var currentSubject = null;
+    var currentPageIndex = 0;
+    var currentZoom = 1;
+    var naturalW = 0;
+    var naturalH = 0;
+    var expandedYears = new Set();
+    var expandedSessions = new Set();
 
-    function closeWelcomePopup() {
-      document.getElementById('welcomeModal').style.display = 'none';
-    }
-
-    function copyContactEmail() {
-      const txt = 'stockpartage5108@gmail.com';
-      const ta = document.createElement('textarea');
-      ta.value = txt;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      const btn = document.getElementById('btnCopyPopupMail');
-      btn.textContent = 'Copié !';
-      setTimeout(() => { btn.textContent = 'Copier'; }, 2000);
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     function toggleViewerTheme() {
-      const isDark = document.body.classList.toggle('dark');
-      document.getElementById('btnThemeToggle').textContent = isDark ? '☀️ Clair' : '🌙 Sombre';
+      var isDark = document.body.classList.toggle('dark');
+      var btn = document.getElementById('btnThemeToggle');
+      if (btn) btn.textContent = isDark ? '☀️ Clair' : '🌙 Sombre';
     }
 
     function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('collapsed');
+      var sb = document.getElementById('sidebar');
+      if (sb) sb.classList.toggle('collapsed');
+    }
+
+    function getTreeData() {
+      if (window.VAULT_CONFIG && Array.isArray(window.VAULT_CONFIG.tree) && window.VAULT_CONFIG.tree.length > 0) {
+        return window.VAULT_CONFIG.tree;
+      }
+      return [
+        { name: 'IFSI S1 - S2', sessions: [] },
+        { name: 'IFSI S3 - S4', sessions: [] },
+        { name: 'IFSI S5 - S6', sessions: [] }
+      ];
     }
 
     function showHomeYears() {
+      currentYearObj = null;
+      currentSessionObj = null;
       currentSubject = null;
-      document.getElementById('viewerToolbar').style.display = 'none';
-      document.getElementById('canvasWrapper').style.display = 'none';
-      document.getElementById('folderBrowserView').style.display = 'none';
-      document.getElementById('homeCardsView').style.display = 'block';
+      var toolbar = document.getElementById('viewerToolbar');
+      var canvasWrap = document.getElementById('canvasWrapper');
+      var folderView = document.getElementById('folderBrowserView');
+      var homeView = document.getElementById('homeCardsView');
+
+      if (toolbar) toolbar.style.display = 'none';
+      if (canvasWrap) canvasWrap.style.display = 'none';
+      if (folderView) folderView.style.display = 'none';
+      if (homeView) homeView.style.display = 'block';
+
       renderHomeYearCards();
       renderSidebarTree();
     }
 
     function renderHomeYearCards() {
-      const container = document.getElementById('homeCardsView');
-      const tree = (window.VAULT_CONFIG && window.VAULT_CONFIG.tree) || [];
-      container.innerHTML = '<div class="years-grid" id="yearsGridInner"></div>';
-      const grid = document.getElementById('yearsGridInner');
+      var container = document.getElementById('homeCardsView');
+      if (!container) return;
+      var tree = getTreeData();
 
-      tree.forEach(yearObj => {
-        const card = document.createElement('div');
+      container.innerHTML = '';
+      var grid = document.createElement('div');
+      grid.className = 'years-grid';
+
+      tree.forEach(function(yearObj) {
+        var card = document.createElement('div');
         card.className = 'year-square';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
         card.innerHTML = '<div class="big-icon">📁</div><div class="year-label">' + escapeHtml(yearObj.name) + '</div>';
-        card.onclick = () => openYearFolder(yearObj);
+        card.addEventListener('click', function() {
+          openYearFolder(yearObj);
+        });
         grid.appendChild(card);
       });
+
+      container.appendChild(grid);
     }
 
     function openYearFolder(yearObj) {
       currentYearObj = yearObj;
+      currentSessionObj = null;
       currentSubject = null;
       expandedYears.add(yearObj.name);
+
       document.getElementById('viewerToolbar').style.display = 'none';
       document.getElementById('canvasWrapper').style.display = 'none';
       document.getElementById('homeCardsView').style.display = 'none';
 
-      const browser = document.getElementById('folderBrowserView');
+      var browser = document.getElementById('folderBrowserView');
       browser.style.display = 'block';
-      browser.innerHTML = '<div style="max-width:960px;margin:0 auto 14px auto;display:flex;align-items:center;justify-content:space-between;">' +
-        '<h2 style="font-size:19px;font-weight:800;">📁 ' + escapeHtml(yearObj.name) + '</h2>' +
-        '<button class="btn-sec" onclick="showHomeYears()">← Retour aux années</button></div>' +
-        '<div class="subjects-grid" id="subjectsGridInner"></div>';
+      browser.innerHTML = '';
 
-      const grid = document.getElementById('subjectsGridInner');
-      let totalSubjects = 0;
-      (yearObj.sessions || []).forEach(sess => {
-        (sess.subjects || []).forEach(subj => {
-          totalSubjects++;
-          const card = document.createElement('div');
-          card.className = 'subject-card';
-          card.innerHTML = '<div style="font-size:26px;">📄</div>' +
-            '<div style="font-weight:700;font-size:14px;">' + escapeHtml(subj.name) + '</div>' +
-            '<div style="font-size:12px;color:var(--text-muted);">' + subj.pages.length + ' page(s)</div>';
-          card.onclick = () => selectSubject(yearObj, subj);
-          grid.appendChild(card);
-        });
-      });
+      var sessions = (yearObj.sessions || []).filter(function(s) { return s.subjects && s.subjects.length > 0; });
 
-      if (totalSubjects === 0) {
+      if (sessions.length === 0) {
         browser.innerHTML = '<div style="max-width:520px;margin:48px auto;text-align:center;background:var(--card-bg);border:2px solid var(--border-col);border-radius:20px;padding:32px 24px;box-shadow:0 8px 24px rgba(0,0,0,0.06);">' +
           '<div style="font-size:44px;margin-bottom:12px;">📭</div>' +
           '<h2 style="font-size:19px;font-weight:800;margin-bottom:10px;">' + escapeHtml(yearObj.name) + '</h2>' +
           '<p style="font-size:14px;color:var(--text-muted);line-height:1.55;margin-bottom:20px;">Nous n'avons pas encore d'anciens partiels disponibles pour cette année.<br>Tu peux nous envoyer tes sujets à <strong>stockpartage5108@gmail.com</strong> 🙌</p>' +
           '<button class="btn" style="padding:10px 18px;font-size:13px;" onclick="showHomeYears()">← Retour</button>' +
           '</div>';
+        renderSidebarTree();
+        return;
       }
 
+      // En-tête de navigation de l'année
+      var topBar = document.createElement('div');
+      topBar.style.cssText = 'max-width:960px;margin:0 auto 14px auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
+      topBar.innerHTML = '<h2 style="font-size:19px;font-weight:800;">📁 ' + escapeHtml(yearObj.name) + '</h2>' +
+        '<button class="btn-sec" onclick="showHomeYears()">← Retour</button>';
+      browser.appendChild(topBar);
+
+      // Si une seule session générique ("Toutes sessions" / "Épreuves"), afficher directement les UE
+      if (sessions.length === 1 && (sessions[0].name === 'Toutes sessions' || sessions[0].name === 'Épreuves')) {
+        openSessionFolder(yearObj, sessions[0], true);
+        return;
+      }
+
+      // Sinon afficher les sous-dossiers
+      var grid = document.createElement('div');
+      grid.className = 'subjects-grid';
+      sessions.forEach(function(sess) {
+        var card = document.createElement('div');
+        card.className = 'subject-card';
+        card.innerHTML = '<div style="font-size:28px;">📂</div>' +
+          '<div style="font-weight:700;font-size:15px;">' + escapeHtml(sess.name) + '</div>' +
+          '<div style="font-size:12px;color:var(--text-muted);">' + sess.subjects.length + ' dossier(s)</div>';
+        card.addEventListener('click', function() {
+          openSessionFolder(yearObj, sess, false);
+        });
+        grid.appendChild(card);
+      });
+      browser.appendChild(grid);
+      renderSidebarTree();
+    }
+
+    function openSessionFolder(yearObj, sessObj, isDirectYear) {
+      currentYearObj = yearObj;
+      currentSessionObj = sessObj;
+      currentSubject = null;
+      expandedYears.add(yearObj.name);
+      expandedSessions.add(yearObj.name + '||' + sessObj.name);
+
+      document.getElementById('viewerToolbar').style.display = 'none';
+      document.getElementById('canvasWrapper').style.display = 'none';
+      document.getElementById('homeCardsView').style.display = 'none';
+
+      var browser = document.getElementById('folderBrowserView');
+      browser.style.display = 'block';
+      browser.innerHTML = '';
+
+      var topBar = document.createElement('div');
+      topBar.style.cssText = 'max-width:960px;margin:0 auto 14px auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
+      var titleLabel = isDirectYear ? ('📁 ' + escapeHtml(yearObj.name)) : ('📁 ' + escapeHtml(yearObj.name) + ' › 📂 ' + escapeHtml(sessObj.name));
+      topBar.innerHTML = '<h2 style="font-size:18px;font-weight:800;">' + titleLabel + '</h2>';
+
+      var backBtn = document.createElement('button');
+      backBtn.className = 'btn-sec';
+      backBtn.textContent = isDirectYear ? '← Retour' : '← Retour aux dossiers';
+      backBtn.addEventListener('click', function() {
+        if (isDirectYear) showHomeYears();
+        else openYearFolder(yearObj);
+      });
+      topBar.appendChild(backBtn);
+      browser.appendChild(topBar);
+
+      var grid = document.createElement('div');
+      grid.className = 'subjects-grid';
+      (sessObj.subjects || []).forEach(function(subj) {
+        var card = document.createElement('div');
+        card.className = 'subject-card';
+        card.innerHTML = '<div style="font-size:26px;">📄</div>' +
+          '<div style="font-weight:700;font-size:14px;">' + escapeHtml(subj.name) + '</div>' +
+          '<div style="font-size:12px;color:var(--text-muted);">' + subj.pages.length + ' page(s)</div>';
+        card.addEventListener('click', function() {
+          selectSubject(yearObj, subj, sessObj);
+        });
+        grid.appendChild(card);
+      });
+      browser.appendChild(grid);
       renderSidebarTree();
     }
 
     function renderSidebarTree() {
-      const sb = document.getElementById('sidebar');
-      const tree = (window.VAULT_CONFIG && window.VAULT_CONFIG.tree) || [];
+      var sb = document.getElementById('sidebar');
+      if (!sb) return;
+      var tree = getTreeData();
       sb.innerHTML = '<div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;padding:0 6px;">Explorateur de dossiers</div>';
 
-      tree.forEach(yearObj => {
-        const node = document.createElement('div');
+      tree.forEach(function(yearObj) {
+        var node = document.createElement('div');
         node.className = 'tree-node';
-        const isOpen = expandedYears.has(yearObj.name);
+        var isOpen = expandedYears.has(yearObj.name);
 
-        const row = document.createElement('div');
+        var row = document.createElement('div');
         row.className = 'tree-row';
         row.innerHTML = '<span>' + (isOpen ? '▾' : '▸') + '</span><span>📁 ' + escapeHtml(yearObj.name) + '</span>';
-        row.onclick = () => {
+        row.addEventListener('click', function() {
           if (expandedYears.has(yearObj.name)) expandedYears.delete(yearObj.name);
           else expandedYears.add(yearObj.name);
           openYearFolder(yearObj);
-        };
+        });
         node.appendChild(row);
 
         if (isOpen) {
-          const children = document.createElement('div');
+          var children = document.createElement('div');
           children.className = 'tree-children';
-          let hasAnySubject = false;
-          (yearObj.sessions || []).forEach(sess => {
-            (sess.subjects || []).forEach(subj => {
-              hasAnySubject = true;
-              const sRow = document.createElement('div');
-              const isActive = currentSubject && currentSubject.name === subj.name && currentYearObj && currentYearObj.name === yearObj.name;
-              sRow.className = 'tree-row' + (isActive ? ' active' : '');
-              sRow.style.fontSize = '12px';
-              sRow.style.fontWeight = '500';
-              sRow.innerHTML = '<span>📄 ' + escapeHtml(subj.name) + '</span>';
-              sRow.onclick = (e) => {
-                e.stopPropagation();
-                selectSubject(yearObj, subj);
-                if (window.innerWidth <= 768) document.getElementById('sidebar').classList.add('collapsed');
-              };
-              children.appendChild(sRow);
-            });
-          });
-          if (!hasAnySubject) {
-            const emptyNote = document.createElement('div');
-            emptyNote.style.fontSize = '11px';
-            emptyNote.style.color = 'var(--text-muted)';
-            emptyNote.style.padding = '4px 8px';
+          var sessions = (yearObj.sessions || []).filter(function(s) { return s.subjects && s.subjects.length > 0; });
+
+          if (sessions.length === 0) {
+            var emptyNote = document.createElement('div');
+            emptyNote.style.cssText = 'font-size:11px;color:var(--text-muted);padding:4px 8px;';
             emptyNote.textContent = 'Aucun partiel disponible';
             children.appendChild(emptyNote);
+          } else {
+            sessions.forEach(function(sess) {
+              var showSessionLevel = !(sessions.length === 1 && (sess.name === 'Toutes sessions' || sess.name === 'Épreuves'));
+              var targetContainer = children;
+
+              if (showSessionLevel) {
+                var sessKey = yearObj.name + '||' + sess.name;
+                var isSessOpen = expandedSessions.has(sessKey);
+                var sessRow = document.createElement('div');
+                sessRow.className = 'tree-row';
+                sessRow.style.fontSize = '12px';
+                sessRow.innerHTML = '<span>' + (isSessOpen ? '▾' : '▸') + '</span><span>📂 ' + escapeHtml(sess.name) + '</span>';
+                sessRow.addEventListener('click', function(e) {
+                  e.stopPropagation();
+                  if (expandedSessions.has(sessKey)) expandedSessions.delete(sessKey);
+                  else expandedSessions.add(sessKey);
+                  openSessionFolder(yearObj, sess, false);
+                });
+                children.appendChild(sessRow);
+
+                if (!isSessOpen) return;
+                var subChildren = document.createElement('div');
+                subChildren.className = 'tree-children';
+                children.appendChild(subChildren);
+                targetContainer = subChildren;
+              }
+
+              (sess.subjects || []).forEach(function(subj) {
+                var sRow = document.createElement('div');
+                var isActive = currentSubject && currentSubject.name === subj.name && currentYearObj && currentYearObj.name === yearObj.name;
+                sRow.className = 'tree-row' + (isActive ? ' active' : '');
+                sRow.style.fontSize = '12px';
+                sRow.style.fontWeight = '500';
+                sRow.innerHTML = '<span>📄 ' + escapeHtml(subj.name) + '</span>';
+                sRow.addEventListener('click', function(e) {
+                  e.stopPropagation();
+                  selectSubject(yearObj, subj, sess);
+                  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.add('collapsed');
+                });
+                targetContainer.appendChild(sRow);
+              });
+            });
           }
           node.appendChild(children);
         }
@@ -484,19 +616,24 @@
       });
     }
 
-    function selectSubject(yearObj, subj) {
+    function selectSubject(yearObj, subj, sessObj) {
       currentYearObj = yearObj;
+      currentSessionObj = sessObj || null;
       currentSubject = subj;
       currentPageIndex = 0;
       expandedYears.add(yearObj.name);
-      document.getElementById('currentDocTitle').textContent = yearObj.name + ' › ' + subj.name;
+      if (sessObj) expandedSessions.add(yearObj.name + '||' + sessObj.name);
+      var prefix = (sessObj && sessObj.name !== 'Toutes sessions' && sessObj.name !== 'Épreuves')
+        ? (yearObj.name + ' › ' + sessObj.name + ' › ')
+        : (yearObj.name + ' › ');
+      document.getElementById('currentDocTitle').textContent = prefix + subj.name;
       renderSidebarTree();
       loadCurrentPage(true);
     }
 
     function changePage(delta) {
       if (!currentSubject) return;
-      const next = currentPageIndex + delta;
+      var next = currentPageIndex + delta;
       if (next >= 0 && next < currentSubject.pages.length) {
         currentPageIndex = next;
         loadCurrentPage(false);
@@ -509,7 +646,7 @@
     }
 
     function applyZoom() {
-      const canvas = document.getElementById('docCanvas');
+      var canvas = document.getElementById('docCanvas');
       if (!naturalW) return;
       canvas.style.width = Math.round(naturalW * currentZoom) + 'px';
       canvas.style.height = Math.round(naturalH * currentZoom) + 'px';
@@ -517,21 +654,21 @@
     }
 
     function fitToWidth() {
-      const viewport = document.getElementById('canvasViewport');
+      var viewport = document.getElementById('canvasViewport');
       if (!naturalW) return;
-      const availableW = Math.max(260, viewport.clientWidth - 48);
+      var availableW = Math.max(260, viewport.clientWidth - 48);
       currentZoom = Math.min(1.4, Math.max(0.3, +(availableW / naturalW).toFixed(2)));
       applyZoom();
     }
 
     function loadCurrentPage(autoFit) {
       if (!currentSubject) return;
-      const pageObj = currentSubject.pages[currentPageIndex];
-      const img = new Image();
-      img.onload = () => {
+      var pageObj = currentSubject.pages[currentPageIndex];
+      var img = new Image();
+      img.onload = function() {
         naturalW = img.width;
         naturalH = img.height;
-        const canvas = document.getElementById('docCanvas');
+        var canvas = document.getElementById('docCanvas');
         canvas.width = naturalW;
         canvas.height = naturalH;
         canvas.getContext('2d').drawImage(img, 0, 0);
@@ -553,55 +690,40 @@
       if (window.VAULT_CONFIG && window.VAULT_CONFIG.externalPages) {
         img.src = './pages/' + pageObj.id + '.jpg';
       } else {
-        const b64 = window.EMBEDDED_PAGES[pageObj.id];
+        var b64 = window.EMBEDDED_PAGES[pageObj.id];
         if (b64) img.src = 'data:image/jpeg;base64,' + b64;
       }
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
     // Bouclier anti-capture et blocage raccourcis
-    const shield = document.getElementById('screenShield');
-    window.addEventListener('blur', () => { shield.style.display = 'flex'; });
-    window.addEventListener('focus', () => { shield.style.display = 'none'; });
-    shield.addEventListener('click', () => { shield.style.display = 'none'; });
-    document.addEventListener('keydown', (e) => {
+    var shield = document.getElementById('screenShield');
+    window.addEventListener('blur', function() { if (shield) shield.style.display = 'flex'; });
+    window.addEventListener('focus', function() { if (shield) shield.style.display = 'none'; });
+    if (shield) shield.addEventListener('click', function() { shield.style.display = 'none'; });
+    document.addEventListener('keydown', function(e) {
       if ((e.ctrlKey || e.metaKey) && ['s', 'p', 'c', 'u'].includes(e.key.toLowerCase())) {
         e.preventDefault();
       }
-      if (e.key === 'PrintScreen') {
+      if (e.key === 'PrintScreen' && shield) {
         shield.style.display = 'flex';
       }
     });
 
     // Vérification expiration éventuelle
     if (window.VAULT_CONFIG && window.VAULT_CONFIG.expirationDate) {
-      const exp = new Date(window.VAULT_CONFIG.expirationDate + 'T23:59:59');
+      var exp = new Date(window.VAULT_CONFIG.expirationDate + 'T23:59:59');
       if (new Date() > exp) {
         document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif;"><h2>Accès expiré</h2><p>Cette banque d’annales n’est plus disponible.</p></div>';
       }
     }
 
-    // Initialisation sécurisée dès que le DOM et manifest.js sont chargés
-    function initViewerApp() {
-      if (!window.VAULT_CONFIG || !Array.isArray(window.VAULT_CONFIG.tree) || window.VAULT_CONFIG.tree.length === 0) {
-        window.VAULT_CONFIG = window.VAULT_CONFIG || {};
-        window.VAULT_CONFIG.tree = [
-          { name: '1ère année', sessions: [] },
-          { name: '2ème année', sessions: [] },
-          { name: '3ème année', sessions: [] }
-        ];
-      }
+    // Initialisation immédiate et sécurisée
+    window.initViewerApp = function() {
       showHomeYears();
-    }
+    };
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initViewerApp);
-    } else {
-      initViewerApp();
-    }
+    window.initViewerApp();
+    window.addEventListener('DOMContentLoaded', window.initViewerApp);
   </script>
 </body>
 </html>
