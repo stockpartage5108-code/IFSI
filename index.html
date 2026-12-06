@@ -700,6 +700,7 @@
       var shield = document.getElementById('screenShield');
       window.addEventListener('blur', function() { if (shield) shield.style.display = 'flex'; });
       window.addEventListener('focus', function() { if (shield) shield.style.display = 'none'; });
+      document.addEventListener('mouseleave', function() { if (shield) shield.style.display = 'flex'; });
       if (shield) shield.addEventListener('click', function() { shield.style.display = 'none'; });
       document.addEventListener('keydown', function(e) {
         if ((e.ctrlKey || e.metaKey) && ['s', 'p', 'c', 'u'].includes(e.key.toLowerCase())) {
