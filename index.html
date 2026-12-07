@@ -721,6 +721,13 @@
       window.addEventListener('blur', function() { if (shield) shield.style.display = 'flex'; });
       window.addEventListener('focus', function() { if (shield) shield.style.display = 'none'; });
       if (shield) shield.addEventListener('click', function() { shield.style.display = 'none'; });
+      // Flou dès que le curseur quitte le cadre de la page (même si la fenêtre garde le focus)
+      document.documentElement.addEventListener('mouseleave', function() {
+        if (shield) shield.style.display = 'flex';
+      });
+      document.documentElement.addEventListener('mouseenter', function() {
+        if (shield) shield.style.display = 'none';
+      });
       document.addEventListener('keydown', function(e) {
         if ((e.ctrlKey || e.metaKey) && ['s', 'p', 'c', 'u'].includes(e.key.toLowerCase())) {
           e.preventDefault();
