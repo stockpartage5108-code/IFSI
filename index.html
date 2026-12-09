@@ -222,7 +222,7 @@
         <span id="popupMailText">stockpartage5108@gmail.com</span>
         <button class="btn" id="btnCopyPopupMail" type="button">Copier</button>
       </div>
-      <button id="btnPassPopup" class="btn-pass-locked" type="button" disabled>Passer (5s)</button>
+      <button id="btnPassPopup" class="btn-pass-locked" type="button" disabled>Passer (15s)</button>
     </div>
   </div>
 
@@ -335,7 +335,7 @@
         var btn = document.getElementById('btnPassPopup');
         if (!modal || !btn) return;
         modal.style.display = 'flex';
-        var sec = 5;
+        var sec = 15;
         btn.disabled = true;
         btn.className = 'btn-pass-locked';
         btn.textContent = 'Passer (' + sec + 's)';
