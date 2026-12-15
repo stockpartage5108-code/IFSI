@@ -43,7 +43,7 @@
     -webkit-user-select: none;
     transition: background 0.2s, color 0.2s;
   }
-  /* Écran de chargement initial (8s) */
+  /* Écran de chargement initial (4s) */
   #loaderScreen {
     position: fixed; inset: 0; z-index: 9999;
     background: var(--bg-main);
@@ -204,7 +204,7 @@
 </head>
 <body oncontextmenu="return false;" ondragstart="return false;">
 
-  <!-- Jauge de chargement initiale (8 secondes) -->
+  <!-- Jauge de chargement initiale (4 secondes) -->
   <div id="loaderScreen">
     <div class="loader-box">
       <div class="loader-title">Chargement des archives...</div>
@@ -750,9 +750,9 @@
       // Initialisation immédiate de l'explorateur et de l'accueil
       showHomeYears();
 
-      // Lancement de la jauge de 8 secondes puis ouverture de la pop-up de 5 secondes
+      // Lancement de la jauge de 4 secondes puis ouverture de la pop-up de 5 secondes
       var startTime = performance.now();
-      var duration = 8000;
+      var duration = 4000;
       var fill = document.getElementById('loaderFill');
       var pctEl = document.getElementById('loaderPct');
       function stepLoader(now) {
