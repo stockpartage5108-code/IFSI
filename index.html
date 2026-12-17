@@ -771,5 +771,289 @@
       requestAnimationFrame(stepLoader);
     })();
   </script>
+<div id="ifsi-popup-overlay" class="ifsi-overlay" aria-modal="true" role="dialog" aria-labelledby="ifsi-popup-title">
+  <div class="ifsi-modal">
+    <div class="ifsi-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+    </div>
+
+    <h2 id="ifsi-popup-title" class="ifsi-title">Appel à l'entraide de la promo !</h2>
+
+    <p class="ifsi-text">
+      Il manque actuellement certains sujets de partiels dans la banque de documents pour permettre à tout le monde de réviser dans les meilleures conditions :
+    </p>
+
+    <div class="ifsi-missing-box">
+      <div class="ifsi-badge-row">
+        <span class="ifsi-ue">UE 2.9 S5</span>
+        <span class="ifsi-years">2025 • 2024 • 2023</span>
+      </div>
+      <div class="ifsi-badge-row">
+        <span class="ifsi-ue">UE 2.11 S5</span>
+        <span class="ifsi-years">2025 • 2024 • 2023</span>
+      </div>
+    </div>
+
+    <p class="ifsi-text-small">
+      Si tu possèdes l'un de ces partiels (même en photo), ce serait super sympa de le partager pour faire vivre l'entraide dans la promotion. Merci d'avance !
+    </p>
+
+    <!-- Bouton vers le groupe WhatsApp (remplace le lien href ci-dessous) -->
+    <a href="https://chat.whatsapp.com/KATmHEambo3HN5sYNXrUkK" target="_blank" rel="noopener noreferrer" class="ifsi-whatsapp-btn">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+      </svg>
+      Envoyer sur le groupe WhatsApp
+    </a>
+
+    <!-- Barre de progression de 15 secondes -->
+    <div class="ifsi-progress-track">
+      <div id="ifsi-progress-bar" class="ifsi-progress-fill"></div>
+    </div>
+
+    <button id="ifsi-close-btn" class="ifsi-btn" disabled>
+      Fermer (<span id="ifsi-countdown">15</span>s)
+    </button>
+  </div>
+</div>
+
+<style>
+  /* Conteneur plein écran avec flou d'arrière-plan */
+  .ifsi-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 999999;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    animation: ifsiFadeIn 0.3s ease-out;
+  }
+
+  /* Carte principale */
+  .ifsi-modal {
+    background: #ffffff;
+    color: #1e293b;
+    width: 100%;
+    max-width: 460px;
+    border-radius: 18px;
+    padding: 1.75rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    text-align: center;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    animation: ifsiPopIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Icône d'alerte */
+  .ifsi-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 1rem;
+    background: #fef3c7;
+    color: #d97706;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ifsi-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .ifsi-title {
+    margin: 0 0 0.75rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+  }
+
+  .ifsi-text {
+    margin: 0 0 1.25rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #475569;
+  }
+
+  .ifsi-text-small {
+    margin: 1.25rem 0 1.25rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: #64748b;
+  }
+
+  /* Encadré des partiels manquants */
+  .ifsi-missing-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .ifsi-badge-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .ifsi-ue {
+    background: #0284c7;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+  }
+
+  .ifsi-years {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  /* Barre de progression */
+  .ifsi-progress-track {
+    width: 100%;
+    height: 5px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .ifsi-progress-fill {
+    width: 100%;
+    height: 100%;
+    background: #0284c7;
+    transform-origin: left;
+    transition: transform 1s linear;
+  }
+
+  /* Bouton de fermeture */
+  .ifsi-btn {
+    width: 100%;
+    padding: 0.8rem 1.25rem;
+    border-radius: 10px;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: #0f172a;
+    color: #ffffff;
+    transition: all 0.2s ease;
+  }
+
+  .ifsi-btn:hover:not(:disabled) {
+    background: #1e293b;
+    transform: translateY(-1px);
+  }
+
+  .ifsi-btn:disabled {
+    background: #cbd5e1;
+    color: #64748b;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Bouton WhatsApp */
+  .ifsi-whatsapp-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.8rem 1.25rem;
+    margin-bottom: 1.15rem;
+    border-radius: 10px;
+    background: #25D366;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+  }
+
+  .ifsi-whatsapp-btn:hover {
+    background: #1ebe5d;
+    transform: translateY(-1px);
+  }
+
+  @keyframes ifsiFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes ifsiPopIn {
+    from { opacity: 0; transform: scale(0.94) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+</style>
+
+<script>
+  (function () {
+    const TOTAL_SECONDS = 15;
+    let remaining = TOTAL_SECONDS;
+
+    const overlay = document.getElementById("ifsi-popup-overlay");
+    const closeBtn = document.getElementById("ifsi-close-btn");
+    const countdownEl = document.getElementById("ifsi-countdown");
+    const progressBar = document.getElementById("ifsi-progress-bar");
+
+    if (!overlay || !closeBtn || !countdownEl || !progressBar) return;
+
+    // Empêche le défilement de la page en arrière-plan tant que la pop-up est ouverte
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    // Lancement du décompte toutes les secondes
+    const timer = setInterval(() => {
+      remaining -= 1;
+
+      // Mise à jour de la barre de progression
+      const ratio = Math.max(0, remaining / TOTAL_SECONDS);
+      progressBar.style.transform = `scaleX(${ratio})`;
+
+      if (remaining > 0) {
+        countdownEl.textContent = remaining;
+      } else {
+        clearInterval(timer);
+        closeBtn.disabled = false;
+        closeBtn.textContent = "Fermer et accéder aux partiels";
+      }
+    }, 1000);
+
+    // Fermeture uniquement autorisée une fois le bouton déverrouillé
+    closeBtn.addEventListener("click", () => {
+      if (closeBtn.disabled) return;
+      overlay.remove();
+      document.body.style.overflow = previousOverflow;
+    });
+
+    // Bloque la touche Échap tant que les 15 secondes ne sont pas écoulées
+    document.addEventListener("keydown", function handleEsc(e) {
+      if (e.key === "Escape" && !closeBtn.disabled && document.body.contains(overlay)) {
+        overlay.remove();
+        document.body.style.overflow = previousOverflow;
+        document.removeEventListener("keydown", handleEsc);
+      }
+    });
+  })();
+</script>
+
 </body>
 </html>
